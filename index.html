@@ -312,17 +312,17 @@
     };
 
     const FAKE_DATA = {
-      ff1: '001201014829',
-      ff2: 'NGUYỄN HOÀNG NAM',
-      ff3: '14/08/2001',
+      ff1: '012345678910',
+      ff2: 'ALL STORE VN',
+      ff3: '00/00/0000',
       ff4: 'Nam',
       ff5: 'Việt Nam',
-      ff6: 'Quang Trung, Hà Đông, Hà Nội',
-      ff_ident: 'Nốt ruồi cách 1,5cm sau mép phải',
-      ff7: 'Số 42 ngõ 18 Láng Hạ',
-      ff8: '14/08/2026',
-      ffIssueDate: '22/04/2022',
-      ffOldCmnd: '012948571'
+      ff6: 'Nhánh 1, Ngục Đàm, Địa Ngục',
+      ff_ident: 'Buồi cục khung',
+      ff7: 'Lô bát quái Nhánh 1, Ngục Đàm, Địa Ngục',
+      ff8: '00/00/0000',
+      ffIssueDate: '00/00/0000',
+      ffOldCmnd: '012345678'
     };
 
     const PROVINCE_CODES = new Set([
@@ -551,16 +551,13 @@
 
     function buildQrString() {
       const num = (document.getElementById('ff1').value || '').replace(/\D/g, '').trim();
-      const oldId = (document.getElementById('ffOldCmnd').value || '').replace(/\D/g, '').trim();
+      const oldId = (document.getElementById('ffOldCmnd').value || '').trim();
       const name = (document.getElementById('ff2').value || '').trim();
-      const dobRaw = (document.getElementById('ff3').value || '').replace(/\D/g, '');
+      const dob = (document.getElementById('ff3').value || '').replace(/\D/g, '');
       const sex = (document.getElementById('ff4').value || '').trim();
       const addr = (document.getElementById('ff7').value || '').trim();
-      const issueRaw = (document.getElementById('ffIssueDate').value || '').replace(/\D/g, '');
+      const issue = (document.getElementById('ffIssueDate').value || '').replace(/\D/g, '');
       if (!num && !name) return '';
-      // Đổi ngày DDMMYYYY -> YYYYMMDD
-      const dob = dobRaw.length === 8 ? `${dobRaw.slice(4,8)}${dobRaw.slice(2,4)}${dobRaw.slice(0,2)}` : dobRaw;
-      const issue = issueRaw.length === 8 ? `${issueRaw.slice(4,8)}${issueRaw.slice(2,4)}${issueRaw.slice(0,2)}` : issueRaw;
       return [num, oldId, name, dob, sex, addr, issue].join('|');
     }
 
