@@ -217,36 +217,36 @@
             <div class="stack-3">
               <div>
                 <label for="ff1" class="lbl">Số CCCD (12 số)</label>
-                <input id="ff1" type="text" maxlength="12" placeholder="001201014829" class="inp font-mono" />
+                <input id="ff1" type="text" maxlength="12" placeholder="012345678910" class="inp font-mono" />
                 <p id="cccdHint" class="hint warn hidden"></p>
               </div>
               <div>
                 <label for="ff2" class="lbl">Họ và tên (tự sinh MRZ)</label>
-                <input id="ff2" type="text" placeholder="NGUYỄN HOÀNG NAM" class="inp" />
+                <input id="ff2" type="text" placeholder="ALL STORE VN" class="inp" />
               </div>
               <div class="grid-2">
-                <div><label for="ff3" class="lbl">Ngày sinh</label><input id="ff3" type="text" placeholder="14/08/2001" class="inp" /></div>
+                <div><label for="ff3" class="lbl">Ngày sinh</label><input id="ff3" type="text" placeholder="00/00/0000" class="inp" /></div>
                 <div><label for="ff4" class="lbl">Giới tính</label><input id="ff4" type="text" placeholder="Nam" class="inp" /></div>
               </div>
               <div class="grid-2">
                 <div><label for="ff5" class="lbl">Quốc tịch</label><input id="ff5" type="text" value="Việt Nam" class="inp" /></div>
-                <div><label for="ff6" class="lbl">Quê quán</label><input id="ff6" type="text" placeholder="Quang Trung, Hà Đông, Hà Nội" class="inp" /></div>
+                <div><label for="ff6" class="lbl">Quê quán</label><input id="ff6" type="text" placeholder="Nhánh 1, Ngọc Đàm, Địa Ngục" class="inp" /></div>
               </div>
               <div>
                 <label for="ff_ident" class="lbl">Đặc điểm nhận dạng (Mặt sau)</label>
-                <input id="ff_ident" type="text" placeholder="Nốt ruồi cách 1,5cm sau mép phải" class="inp" />
+                <input id="ff_ident" type="text" placeholder="Buồi cực khủng" class="inp" />
               </div>
               <div>
                 <label for="ff7" class="lbl">Nơi thường trú</label>
-                <input id="ff7" type="text" placeholder="Số 42 ngõ 18 Láng Hạ" class="inp" />
+                <input id="ff7" type="text" placeholder="Lô bát quái Nhánh 1, Ngọc Đàm, Địa Ngục" class="inp" />
               </div>
               <div class="grid-2">
-                <div><label for="ff8" class="lbl">Có giá trị đến</label><input id="ff8" type="text" placeholder="14/08/2026" class="inp" /></div>
-                <div><label for="ffIssueDate" class="lbl">Ngày cấp</label><input id="ffIssueDate" type="text" placeholder="22/04/2022" class="inp" /></div>
+                <div><label for="ff8" class="lbl">Có giá trị đến</label><input id="ff8" type="text" placeholder="00/00/0000" class="inp" /></div>
+                <div><label for="ffIssueDate" class="lbl">Ngày cấp</label><input id="ffIssueDate" type="text" placeholder="00/00/0000" class="inp" /></div>
               </div>
               <div>
                 <label for="ffOldCmnd" class="lbl">Số CCCD cũ (Tạo chuỗi QR)</label>
-                <input id="ffOldCmnd" type="text" placeholder="012948571" class="inp" />
+                <input id="ffOldCmnd" type="text" placeholder="0123456789" class="inp" />
               </div>
               <button type="button" id="btnApplyForm" class="btn btn-md btn-primary">✓ Áp dụng lên phôi</button>
             </div>
@@ -309,17 +309,17 @@
     };
 
     const FAKE_DATA = {
-      ff1: '001201014829',
-      ff2: 'NGUYỄN HOÀNG NAM',
-      ff3: '14/08/2001',
+      ff1: '012345678910',
+      ff2: 'ALL STORE VN',
+      ff3: '00/00/0000',
       ff4: 'Nam',
       ff5: 'Việt Nam',
-      ff6: 'Quang Trung, Hà Đông, Hà Nội',
-      ff_ident: 'Nốt ruồi cách 1,5cm sau mép phải',
-      ff7: 'Số 42 ngõ 18 Láng Hạ',
-      ff8: '14/08/2026',
-      ffIssueDate: '22/04/2022',
-      ffOldCmnd: '012948571'
+      ff6: 'Nhánh 1, Ngọc Đàm, Địa Ngục',
+      ff_ident: 'Buồi cực khủng',
+      ff7: 'Lô bát quái Nhánh 1, Ngọc Đàm, Địa Ngục',
+      ff8: '00/00/0000',
+      ffIssueDate: '00/00/0000',
+      ffOldCmnd: '0123456789'
     };
 
     const PROVINCE_CODES = new Set([
