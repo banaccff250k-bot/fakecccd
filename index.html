@@ -261,6 +261,7 @@
                 <canvas id="canvasFront" width="1000" height="630" class="canvas-base"></canvas>
               </div>
               <button type="button" id="btnDownloadFront" class="btn btn-md btn-success" style="margin-top:10px;">⬇️ Tải mặt trước</button>
+              <button type="button" id="btnSendFront" class="btn btn-md btn-soft-indigo" style="margin-top:6px;">📤 Gửi mặt trước về chat</button>
             </div>
 
             <div style="border-top:1px solid var(--border);padding-top:18px;">
@@ -269,6 +270,7 @@
                 <canvas id="canvasBack" width="1000" height="630" class="canvas-base"></canvas>
               </div>
               <button type="button" id="btnDownloadBack" class="btn btn-md btn-primary" style="margin-top:10px;">⬇️ Tải mặt sau</button>
+              <button type="button" id="btnSendBack" class="btn btn-md btn-soft-indigo" style="margin-top:6px;">📤 Gửi mặt sau về chat</button>
             </div>
           </div>
         </div>
@@ -688,6 +690,23 @@
         reader.readAsDataURL(f);
       });
 
+      async function sendImageToTelegram(canvasId, filename) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        if (!tg || typeof tg.sendData !== 'function') {
+          notify('❌ Không hỗ trợ gửi ảnh. Hãy chụp màn hình.');
+          return;
+        }
+        try {
+          const dataUrl = canvas.toDataURL('image/png', 1.0);
+          tg.sendData(JSON.stringify({ type: 'image', filename, image: dataUrl }));
+          notify('📤 Đã gửi ảnh về chat.');
+        } catch (err) {
+          console.error(err);
+          notify('❌ Không gửi được ảnh.');
+        }
+      }
+
       async function downloadCanvas(canvasId, filename) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
@@ -718,13 +737,21 @@
         }
       }
 
-      document.getElementById('btnDownloadFront').addEventListener('click', () => {
+      document.getElementById('btnSendFront').addEventListener('click', () => {
+        renderFront();
+        sendImageToTelegram('canvasFront', 'mat-truoc.png');
+      });
+      document.getElementById('btnDownloadBack').addEventListener('click', () => {
         renderFront();
         downloadCanvas('canvasFront', 'mat-truoc.png');
       });
       document.getElementById('btnDownloadBack').addEventListener('click', () => {
         renderBack();
         downloadCanvas('canvasBack', 'mat-sau.png');
+      });
+      document.getElementById('btnSendBack').addEventListener('click', () => {
+        renderBack();
+        sendImageToTelegram('canvasBack', 'mat-sau.png');
       });
     });
   </script>
