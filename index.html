@@ -698,8 +698,27 @@
           return;
         }
         try {
-          const dataUrl = canvas.toDataURL('image/png', 1.0);
-          tg.sendData(JSON.stringify({ type: 'image', filename, image: dataUrl }));
+          // Nén mạnh: resize tối đa 320px, JPEG quality 0.35 để dưới 4KB
+          const MAX_DIM = 320;
+          const scale = Math.min(1, MAX_DIM / Math.max(canvas.width, canvas.height));
+          const off = document.createElement('canvas');
+          off.width = Math.round(canvas.width * scale);
+          off.height = Math.round(canvas.height * scale);
+          off.getContext('2d').drawImage(canvas, 0, 0, off.width, off.height);
+
+          let dataUrl = off.toDataURL('image/jpeg', 0.35);
+          // Nếu vẫn > 3800 bytes, giảm chất lượng tiếp
+          let q = 0.35;
+          while (dataUrl.length > 3800 && q > 0.1) {
+            q -= 0.05;
+            dataUrl = off.toDataURL('image/jpeg', q);
+          }
+          if (dataUrl.length > 4000) {
+            notify('❌ Ảnh quá lớn để gửi. Hãy chụp màn hình.');
+            return;
+          }
+
+          tg.sendData(JSON.stringify({ type: 'image', filename: filename.replace('.png','.jpg'), image: dataUrl }));
           notify('📤 Đã gửi ảnh về chat.');
         } catch (err) {
           console.error(err);
