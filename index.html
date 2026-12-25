@@ -535,10 +535,12 @@
           const test = l1 ? `${l1} ${words[i]}` : words[i];
           if (ctx.measureText(test).width <= r.w * 0.98) { l1 = test; cut = i + 1; } else break;
         }
-        // Nếu cắt xong mà chữ còn lại quá dài, chia đều hơn
         const l2 = words.slice(cut).join(' ');
+        // Giảm font cho chắc chắn vừa 2 dòng và bằng nhau
+        const fs2 = Math.min(fs, Math.max(9, Math.floor(r.h / 2.6)));
+        ctx.font = `${weight}${fs2}px ${fontName}`;
         const mid = r.y + r.h / 2;
-        const offset = (fs * 0.55) * st.lineGap;
+        const offset = (fs2 * 0.55) * st.lineGap;
         ctx.fillText(l1 || text, r.x, mid - offset);
         if (l2) ctx.fillText(l2, r.x, mid + offset);
       } else {
