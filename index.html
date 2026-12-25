@@ -271,6 +271,7 @@
               </div>
               <button type="button" id="btnDownloadBack" class="btn btn-md btn-primary" style="margin-top:10px;">⬇️ Tải mặt sau</button>
               <button type="button" id="btnSendBack" class="btn btn-md btn-soft-indigo" style="margin-top:6px;">📤 Gửi mặt sau về chat</button>
+              <button type="button" id="btnTestSendData" class="btn btn-md btn-white" style="margin-top:6px;">🧪 Test gửi về chat</button>
             </div>
           </div>
         </div>
@@ -693,36 +694,20 @@
       async function sendImageToTelegram(canvasId, filename) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
-        if (!tg || typeof tg.sendData !== 'function') {
-          notify('❌ Không hỗ trợ gửi ảnh. Hãy chụp màn hình.');
-          return;
-        }
         try {
-          // Nén mạnh: resize tối đa 320px, JPEG quality 0.35 để dưới 4KB
-          const MAX_DIM = 320;
-          const scale = Math.min(1, MAX_DIM / Math.max(canvas.width, canvas.height));
-          const off = document.createElement('canvas');
-          off.width = Math.round(canvas.width * scale);
-          off.height = Math.round(canvas.height * scale);
-          off.getContext('2d').drawImage(canvas, 0, 0, off.width, off.height);
-
-          let dataUrl = off.toDataURL('image/jpeg', 0.35);
-          // Nếu vẫn > 3800 bytes, giảm chất lượng tiếp
-          let q = 0.35;
-          while (dataUrl.length > 3800 && q > 0.1) {
-            q -= 0.05;
-            dataUrl = off.toDataURL('image/jpeg', q);
+          // 1. Mở ảnh ở tab mới để long-press lưu
+          const dataUrl = canvas.toDataURL('image/png', 1.0);
+          const w = window.open();
+          if (w) {
+            w.document.write('<html><body style="margin:0;background:#000"><img src="' + dataUrl + '" style="max-width:100%;height:auto" /></body></html>');
+            w.document.close();
+            notify('📸 Giữ vào ảnh để lưu.');
+          } else {
+            notify('⚠️ Trình duyệt chặn mở tab. Hãy chụp màn hình.');
           }
-          if (dataUrl.length > 4000) {
-            notify('❌ Ảnh quá lớn để gửi. Hãy chụp màn hình.');
-            return;
-          }
-
-          tg.sendData(JSON.stringify({ type: 'image', filename: filename.replace('.png','.jpg'), image: dataUrl }));
-          notify('📤 Đã gửi ảnh về chat.');
         } catch (err) {
           console.error(err);
-          notify('❌ Không gửi được ảnh.');
+          notify('❌ Không mở được ảnh.');
         }
       }
 
@@ -760,9 +745,25 @@
         renderFront();
         sendImageToTelegram('canvasFront', 'mat-truoc.png');
       });
+      document.getElementById('btnTestSendData').addEventListener('click', () => {
+        if (tg && typeof tg.sendData === 'function') {
+          tg.sendData('test_from_miniapp');
+          notify('🧪 Đã gửi test.');
+        } else {
+          notify('❌ Không hỗ trợ sendData.');
+        }
+      });
       document.getElementById('btnDownloadBack').addEventListener('click', () => {
         renderFront();
         downloadCanvas('canvasFront', 'mat-truoc.png');
+      });
+      document.getElementById('btnTestSendData').addEventListener('click', () => {
+        if (tg && typeof tg.sendData === 'function') {
+          tg.sendData('test_from_miniapp');
+          notify('🧪 Đã gửi test.');
+        } else {
+          notify('❌ Không hỗ trợ sendData.');
+        }
       });
       document.getElementById('btnDownloadBack').addEventListener('click', () => {
         renderBack();
