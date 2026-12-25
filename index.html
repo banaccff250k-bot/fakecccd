@@ -439,7 +439,7 @@
     function ensureAssets() {
       if (state.assetsLoaded) return;
       state.assetsLoaded = true;
-      loadImgChain(['cccd3.jpg', 'cccd3.jbg', 'cccd3.jpeg', 'cccd3.png'], (img) => { state.frontImg = img; renderFront(); });
+      loadImgChain(['https://banaccff250k-bot.github.io/fakecccd/cccd3.jpg', 'cccd3.jbg', 'cccd3.jpeg', 'cccd3.png'], (img) => { state.frontImg = img; renderFront(); });
       loadImgChain(['cccd4.jpg', 'cccd4.jbg', 'cccd4.jpeg', 'cccd4.png'], (img) => { state.backImg = img; renderBack(); });
     }
 
@@ -688,21 +688,43 @@
         reader.readAsDataURL(f);
       });
 
+      async function downloadCanvas(canvasId, filename) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        try {
+          // Thử dùng Telegram WebApp downloadFile (nếu hỗ trợ)
+          const dataUrl = canvas.toDataURL('image/png', 1.0);
+          if (tg && typeof tg.downloadFile === 'function') {
+            tg.downloadFile({ url: dataUrl, file_name: filename });
+            notify('⬇️ Đang tải ' + filename);
+            return;
+          }
+          // Fallback: tạo blob rồi mở link
+          canvas.toBlob((blob) => {
+            if (!blob) { notify('❌ Lỗi tạo ảnh.'); return; }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            notify('⬇️ Đã tải ' + filename);
+          }, 'image/png', 1.0);
+        } catch (err) {
+          console.error(err);
+          notify('❌ Không tải được. Hãy chụp màn hình.');
+        }
+      }
+
       document.getElementById('btnDownloadFront').addEventListener('click', () => {
         renderFront();
-        const a = document.createElement('a');
-        a.download = 'mat-truoc.png';
-        a.href = document.getElementById('canvasFront').toDataURL('image/png', 1.0);
-        a.click();
-        notify('⬇️ Đã tải mặt trước.');
+        downloadCanvas('canvasFront', 'mat-truoc.png');
       });
       document.getElementById('btnDownloadBack').addEventListener('click', () => {
         renderBack();
-        const a = document.createElement('a');
-        a.download = 'mat-sau.png';
-        a.href = document.getElementById('canvasBack').toDataURL('image/png', 1.0);
-        a.click();
-        notify('⬇️ Đã tải mặt sau.');
+        downloadCanvas('canvasBack', 'mat-sau.png');
       });
     });
   </script>
