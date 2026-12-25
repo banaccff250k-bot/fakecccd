@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CCCD</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --success: #059669;
+      --success-hover: #047857;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --subtle: #1e293b;
+        --border: #1e293b;
+        --border-strong: #334155;
+        --text: #f1f5f9;
+        --text-muted: #cbd5e1;
+        --text-soft: #94a3b8;
+        --primary: #818cf8;
+        --primary-hover: #a5b4fc;
+        --primary-soft: #312e81;
+        --primary-border: #4338ca;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg); color: var(--text); overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 1280px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-badge img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .brand-title { margin: 0; font-size: 17px; font-weight: 700; }
+    .brand-sub { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+    .tg-pill {
+      background: var(--primary-soft); color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+      font-size: 11px; font-weight: 600; padding: 2px 10px;
+      border-radius: 999px; white-space: nowrap;
+      max-width: 150px; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .main { max-width: 1280px; margin: 0 auto; padding: 16px 16px 48px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+    }
+    .card-p { padding: 18px; }
+    .card-tight { padding: 12px 16px; }
+    .section-title {
+      margin: 0 0 14px; font-size: 14.5px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::before {
+      content: ""; width: 4px; height: 15px; border-radius: 4px;
+      background: var(--primary); display: inline-block;
+    }
+
+    .stack-6 > * + * { margin-top: 18px; }
+    .stack-3 > * + * { margin-top: 11px; }
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+    @media (min-width: 1024px) {
+      .grid-main { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .col-left { grid-column: span 5 / span 5; }
+      .col-right { grid-column: span 7 / span 7; }
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    label.lbl { display: block; margin-bottom: 4px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .inp {
+      width: 100%; border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 9px 12px;
+      font-size: 13px; color: var(--text);
+      background: var(--surface); font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .inp:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+    input[type="file"].inp { padding: 6px 10px; font-size: 12px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border-radius: var(--radius-sm); font-family: inherit; font-weight: 600;
+      cursor: pointer; text-decoration: none; border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 8px 12px; font-size: 12px; }
+    .btn-md { padding: 11px 14px; font-size: 13.5px; width: 100%; }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover { background: var(--success-hover); }
+    .btn-white { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+    .btn-white:hover { background: var(--subtle); }
+    .btn-soft-indigo { background: var(--primary-soft); color: var(--primary-hover); border-color: var(--primary-border); }
+
+    .stage-wrap {
+      position: relative; width: 100%;
+      border-radius: var(--radius-md); border: 1px solid var(--border-strong);
+      background: var(--subtle); overflow: hidden;
+    }
+    .canvas-base { display: block; width: 100%; height: auto; }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; z-index: 40;
+      background: #0f172a; color: #ffffff; border: 1px solid #334155;
+      border-radius: var(--radius-md); padding: 11px 18px;
+      font-size: 13px; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      animation: toastIn 0.25s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hint { margin: 4px 0 0; font-size: 11px; color: var(--text-soft); }
+    .hint.warn { color: #d97706; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">
+          <img src="avt.jpg" alt="Avatar" onerror="this.style.display='none';this.parentNode.innerText='ID';" />
+        </div>
+        <div>
+          <div class="flex-row">
+            <h1 class="brand-title">CCCD</h1>
+            <span class="tg-pill">Mini App</span>
+          </div>
+          <div class="brand-sub">Phiên bản 2.0 • CCCD</div>
+        </div>
+      </div>
+      <span id="tgUserBadge" class="tg-pill">Telegram</span>
+    </div>
+  </header>
+
+  <div id="toastBox" role="status" class="toast hidden"></div>
+
+  <main class="main">
+    <section id="appView" class="stack-6">
+      <div class="card card-tight flex-between">
+        <div>
+          <h2 style="margin:0;font-size:14px;font-weight:700;">Phôi CCCD</h2>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--text-soft);">Mặt trước & mặt sau</p>
+        </div>
+        <div class="flex-row">
+          <button type="button" id="btnFillSample" class="btn btn-sm btn-soft-indigo">📋 Điền data mẫu</button>
+          <button type="button" id="btnClearFields" class="btn btn-sm btn-white">🗑 Xóa trắng</button>
+          <button type="button" id="btnApplyTop" class="btn btn-sm btn-primary">✓ Áp dụng</button>
+        </div>
+      </div>
+
+      <div class="grid-main">
+        <div class="col-left">
+          <div class="card card-p">
+            <h2 class="section-title">Thông tin trên thẻ</h2>
+            <div style="margin-bottom:14px;">
+              <label for="photoInput" class="lbl">📸 Ảnh 3x4 (chân dung nền trắng)</label>
+              <input id="photoInput" type="file" accept="image/*" class="inp" />
+            </div>
+            <div class="stack-3">
+              <div>
+                <label for="ff1" class="lbl">Số CCCD (12 số)</label>
+                <input id="ff1" type="text" maxlength="12" placeholder="001201014829" class="inp font-mono" />
+                <p id="cccdHint" class="hint warn hidden"></p>
+              </div>
+              <div>
+                <label for="ff2" class="lbl">Họ và tên (tự sinh MRZ)</label>
+                <input id="ff2" type="text" placeholder="NGUYỄN HOÀNG NAM" class="inp" />
+              </div>
+              <div class="grid-2">
+                <div><label for="ff3" class="lbl">Ngày sinh</label><input id="ff3" type="text" placeholder="14/08/2001" class="inp" /></div>
+                <div><label for="ff4" class="lbl">Giới tính</label><input id="ff4" type="text" placeholder="Nam" class="inp" /></div>
+              </div>
+              <div class="grid-2">
+                <div><label for="ff5" class="lbl">Quốc tịch</label><input id="ff5" type="text" value="Việt Nam" class="inp" /></div>
+                <div><label for="ff6" class="lbl">Quê quán</label><input id="ff6" type="text" placeholder="Quang Trung, Hà Đông, Hà Nội" class="inp" /></div>
+              </div>
+              <div>
+                <label for="ff_ident" class="lbl">Đặc điểm nhận dạng (Mặt sau)</label>
+                <input id="ff_ident" type="text" placeholder="Nốt ruồi cách 1,5cm sau mép phải" class="inp" />
+              </div>
+              <div>
+                <label for="ff7" class="lbl">Nơi thường trú</label>
+                <input id="ff7" type="text" placeholder="Số 42 ngõ 18 Láng Hạ" class="inp" />
+              </div>
+              <div class="grid-2">
+                <div><label for="ff8" class="lbl">Có giá trị đến</label><input id="ff8" type="text" placeholder="14/08/2026" class="inp" /></div>
+                <div><label for="ffIssueDate" class="lbl">Ngày cấp</label><input id="ffIssueDate" type="text" placeholder="22/04/2022" class="inp" /></div>
+              </div>
+              <div>
+                <label for="ffOldCmnd" class="lbl">Số CCCD cũ (Tạo chuỗi QR)</label>
+                <input id="ffOldCmnd" type="text" placeholder="012948571" class="inp" />
+              </div>
+              <button type="button" id="btnApplyForm" class="btn btn-md btn-primary">✓ Áp dụng lên phôi</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-right">
+          <div class="card card-p stack-6">
+            <div>
+              <h2 class="section-title" style="margin-bottom:10px;">🪪 Mặt trước</h2>
+              <div class="stage-wrap">
+                <canvas id="canvasFront" width="1000" height="630" class="canvas-base"></canvas>
+              </div>
+              <button type="button" id="btnDownloadFront" class="btn btn-md btn-success" style="margin-top:10px;">⬇️ Tải mặt trước</button>
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:18px;">
+              <h2 class="section-title" style="margin-bottom:10px;">🪪 Mặt sau</h2>
+              <div class="stage-wrap">
+                <canvas id="canvasBack" width="1000" height="630" class="canvas-base"></canvas>
+              </div>
+              <button type="button" id="btnDownloadBack" class="btn btn-md btn-primary" style="margin-top:10px;">⬇️ Tải mặt sau</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MAX_STAGE_WIDTH = 900;
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    function initTelegramMiniApp() {
+      if (!tg) return;
+      tg.ready();
+      tg.expand();
+      const tp = tg.themeParams || {};
+      const root = document.documentElement;
+      if (tp.bg_color) root.style.setProperty('--bg', tp.bg_color);
+      if (tp.secondary_bg_color) root.style.setProperty('--subtle', tp.secondary_bg_color);
+      if (tp.text_color) root.style.setProperty('--text', tp.text_color);
+      if (tp.hint_color) root.style.setProperty('--text-soft', tp.hint_color);
+      if (tp.button_color) root.style.setProperty('--primary', tp.button_color);
+
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user) {
+        const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username || 'Telegram';
+        document.getElementById('tgUserBadge').textContent = name;
+      }
+
+      tg.MainButton.setText('Áp dụng lên phôi');
+      tg.MainButton.show();
+      tg.MainButton.onClick(() => applyAllChanges(false));
+    }
+
+    const DEFAULT_FIELD_STYLE = {
+      textScale: 1.0, lineGap: 1.0, mrzLetterGap: 1.5,
+      alpha: 1.0, blur: 0.0, color: '#111827', font: 'Arial, sans-serif'
+    };
+
+    const FAKE_DATA = {
+      ff1: '001201014829',
+      ff2: 'NGUYỄN HOÀNG NAM',
+      ff3: '14/08/2001',
+      ff4: 'Nam',
+      ff5: 'Việt Nam',
+      ff6: 'Quang Trung, Hà Đông, Hà Nội',
+      ff_ident: 'Nốt ruồi cách 1,5cm sau mép phải',
+      ff7: 'Số 42 ngõ 18 Láng Hạ',
+      ff8: '14/08/2026',
+      ffIssueDate: '22/04/2022',
+      ffOldCmnd: '012948571'
+    };
+
+    const PROVINCE_CODES = new Set([
+      '001','002','004','006','008','010','011','012','014','015','017','019','020','022','024','025','026','027','028','030','031','033','034','035','036','037','038','040','042','044','045','046','048','049','051','052','053','054','055','056','058','060','062','064','066','067','068','070','072','073','074','075','076','077','078','079','080','082','083','084','086','087','089','091','092','093','094','095','096'
+    ]);
+
+    const LAYOUT = {
+      photo3x4: [418, 114, 616, 304],
+      qrCode: [304, 730, 400, 852],
+      frontFields: [
+        { id: 'f1', inputId: 'ff1', box: [442, 410, 482, 703], bold: true },
+        { id: 'f2', inputId: 'ff2', box: [497, 326, 517, 629], bold: false },
+        { id: 'f3', inputId: 'ff3', box: [521, 541, 539, 697], bold: false },
+        { id: 'f4', inputId: 'ff4', box: [546, 463, 567, 541], bold: false },
+        { id: 'f5', inputId: 'ff5', box: [548, 738, 565, 853], bold: false },
+        { id: 'f6', inputId: 'ff6', box: [581, 328, 620, 649], bold: false },
+        { id: 'f7', inputId: 'ff7', box: [623, 329, 657, 543], bold: false, multiline: true },
+        { id: 'f8', inputId: 'ff8', box: [623, 220, 638, 319], bold: false }
+      ],
+      backFields: [
+        { id: 'ff_ident', inputId: 'ff_ident', box: [323, 81, 347, 446], bold: false },
+        { id: 'ffIssueDate', inputId: 'ffIssueDate', box: [348, 383, 374, 480], bold: false },
+        { id: 'ff_mrz', inputId: 'mrz', box: [560, 102, 658, 927], bold: true, mono: true, isMrz: true }
+      ]
+    };
+
+    const FIELD_STYLES = {
+      'back:ff_ident': { textScale: 1, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.3, color: '#111827', font: 'Arial, sans-serif' },
+      'front:photo3x4': { textScale: 1, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0, color: '#111827', font: 'Arial, sans-serif' },
+      'front:qrCode': { textScale: 1.18, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0, color: '#111827', font: 'Arial, sans-serif' },
+      'front:f1': { textScale: 0.96, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.1, color: '#111827', font: 'Arial, sans-serif' },
+      'front:f2': { textScale: 1.34, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.1, color: '#111827', font: 'Arial, sans-serif' },
+      'front:f3': { textScale: 1.28, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.1, color: '#111827', font: 'Arial, sans-serif' },
+      'front:f4': { textScale: 1.24, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.1, color: '#111827', font: 'Arial, sans-serif' },
+      'front:f5': { textScale: 1.56, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.1, color: '#111827', font: 'Arial, sans-serif' },
+      'front:f6': { textScale: 1.78, lineGap: 0.8, mrzLetterGap: 12, alpha: 1, blur: 0.1, color: '#111827', font: 'Arial, sans-serif' },
+      'front:f7': { textScale: 1.28, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.1, color: '#111827', font: 'Arial, sans-serif' },
+      'front:f8': { textScale: 1.1, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.1, color: '#111827', font: 'Arial, sans-serif' },
+      'back:ffIssueDate': { textScale: 1, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.2, color: '#111827', font: 'Arial, sans-serif' },
+      'back:ff_mrz': { textScale: 1, lineGap: 0.9, mrzLetterGap: 3, alpha: 1, blur: 0.2, color: '#111827', font: 'Arial, sans-serif' }
+    };
+
+    function getFieldStyle(key) {
+      return { ...DEFAULT_FIELD_STYLE, ...(FIELD_STYLES[key] || {}) };
+    }
+
+    const state = { frontImg: null, backImg: null, photoImg: null, assetsLoaded: false };
+    const fieldCanvas = document.createElement('canvas');
+    const blurCanvas = document.createElement('canvas');
+    let cachedQrPayload = '';
+    let cachedQrMatrix = null;
+
+    let toastTimer = null;
+    function notify(msg) {
+      const el = document.getElementById('toastBox');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+    }
+
+    function toAsciiName(raw) {
+      return String(raw || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/Đ/g, 'D').replace(/[^A-Z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function formatMrzNameLine(raw, len = 30) {
+      const clean = toAsciiName(raw);
+      if (!clean) return '';
+      const words = clean.split(' ');
+      const line = words.length === 1 ? `${words[0]}<<` : `${words[0]}<<${words.slice(1).join('<')}`;
+      return line.length >= len ? line.slice(0, len) : line + '<'.repeat(len - line.length);
+    }
+
+    function buildMrzLines() {
+      const name = document.getElementById('ff2').value || '';
+      const cccd = (document.getElementById('ff1').value || '').replace(/\D/g, '');
+      const dob = (document.getElementById('ff3').value || '').replace(/\D/g, '');
+      const sexRaw = (document.getElementById('ff4').value || '').trim().toUpperCase();
+      const expiry = (document.getElementById('ff8').value || '').replace(/\D/g, '');
+      const nameLine = formatMrzNameLine(name, 30);
+      if (!nameLine && !cccd) return [];
+      const docNo = (cccd || '').padEnd(9, '<').slice(0, 9);
+      const dobYmd = dob.length === 8 ? `${dob.slice(4, 8)}${dob.slice(2, 4)}${dob.slice(0, 2)}` : dob.slice(0, 6).padEnd(6, '<');
+      const expYmd = expiry.length === 8 ? `${expiry.slice(4, 8)}${expiry.slice(2, 4)}${expiry.slice(0, 2)}` : expiry.slice(0, 6).padEnd(6, '<');
+      const sex = sexRaw.startsWith('NỮ') || sexRaw === 'F' ? 'F' : (sexRaw ? 'M' : '<');
+      const line1 = `IDVNM${docNo}8${cccd.slice(9, 12).padEnd(3, '8')}${'8'.repeat(12)}`.slice(0, 30);
+      const line2 = (`${dobYmd.slice(0, 6)}<${sex}${expYmd.slice(0, 6)}<VNM${'<'.repeat(11)}`.slice(0, 29) + '5');
+      return [line1, line2, nameLine].filter(Boolean);
+    }
+
+    function downscaleSourceImage(img, maxDim = MAX_STAGE_WIDTH) {
+      const w = img.width || img.naturalWidth || 1000;
+      const h = img.height || img.naturalHeight || 630;
+      if (Math.max(w, h) <= maxDim) return img;
+      const ratio = maxDim / Math.max(w, h);
+      const off = document.createElement('canvas');
+      off.width = Math.max(1, Math.round(w * ratio));
+      off.height = Math.max(1, Math.round(h * ratio));
+      off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
+      return off;
+    }
+
+    function loadImgChain(urls, done) {
+      let i = 0;
+      const next = () => {
+        if (i >= urls.length) return;
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => done(downscaleSourceImage(img, MAX_STAGE_WIDTH));
+        img.onerror = next;
+        img.src = urls[i++];
+      };
+      next();
+    }
+
+    function ensureAssets() {
+      if (state.assetsLoaded) return;
+      state.assetsLoaded = true;
+      loadImgChain(['cccd3.jpg', 'cccd3.jbg', 'cccd3.jpeg', 'cccd3.png'], (img) => { state.frontImg = img; renderFront(); });
+      loadImgChain(['cccd4.jpg', 'cccd4.jbg', 'cccd4.jpeg', 'cccd4.png'], (img) => { state.backImg = img; renderBack(); });
+    }
+
+    function rectFromBox(box, w, h) {
+      const [ymin, xmin, ymax, xmax] = box;
+      return { x: (xmin / 1000) * w, y: (ymin / 1000) * h, w: ((xmax - xmin) / 1000) * w, h: ((ymax - ymin) / 1000) * h };
+    }
+
+    function drawScaledBlur(dstCtx, src, dx, dy, dw, dh, blurPx) {
+      if (!src || dw <= 0 || dh <= 0) return;
+      if (blurPx <= 0.15) { dstCtx.drawImage(src, dx, dy, dw, dh); return; }
+      const step = Math.min(8, 1 + blurPx * 1.8);
+      const sw = Math.max(4, Math.round(dw / step));
+      const sh = Math.max(4, Math.round(dh / step));
+      blurCanvas.width = sw; blurCanvas.height = sh;
+      const bctx = blurCanvas.getContext('2d');
+      bctx.clearRect(0, 0, sw, sh);
+      bctx.drawImage(src, 0, 0, sw, sh);
+      dstCtx.drawImage(blurCanvas, 0, 0, sw, sh, dx, dy, dw, dh);
+    }
+
+    function compositeSingleField(baseCtx, w, h, st, drawFn) {
+      fieldCanvas.width = w; fieldCanvas.height = h;
+      const tctx = fieldCanvas.getContext('2d');
+      tctx.clearRect(0, 0, w, h);
+      drawFn(tctx);
+      baseCtx.save();
+      baseCtx.globalAlpha = st.alpha;
+      baseCtx.globalCompositeOperation = st.alpha < 0.99 || st.blur > 0 ? 'multiply' : 'source-over';
+      drawScaledBlur(baseCtx, fieldCanvas, 0, 0, w, h, st.blur);
+      baseCtx.restore();
+    }
+
+    function drawMrzLines(ctx, lines, r, st) {
+      if (!lines || !lines.length) return;
+      const monoFont = "'JetBrains Mono', 'Courier New', monospace";
+      const lineStep = (r.h / lines.length) * st.lineGap;
+      const gap = st.mrzLetterGap;
+      ctx.save();
+      ctx.fillStyle = st.color;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      lines.forEach((line, idx) => {
+        if (!line) return;
+        let fs = Math.max(10, Math.floor((r.h / lines.length) * 0.78 * st.textScale));
+        const measure = (size) => {
+          ctx.font = `700 ${size}px ${monoFont}`;
+          let sum = 0;
+          for (let i = 0; i < line.length; i++) { sum += ctx.measureText(line[i]).width; if (i < line.length - 1) sum += gap; }
+          return sum;
+        };
+        while (fs >= 9 && measure(fs) > r.w * 1.25) fs -= 1;
+        ctx.font = `700 ${fs}px ${monoFont}`;
+        let cx = r.x;
+        const cy = r.y + (r.h / lines.length) * 0.5 + idx * lineStep;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          ctx.fillText(ch, cx, cy);
+          cx += ctx.measureText(ch).width;
+          if (i < line.length - 1) cx += gap;
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawField(ctx, text, r, opts, st) {
+      if (opts.isMrz) return drawMrzLines(ctx, text, r, st);
+      if (!text) return;
+      const fontName = opts.mono ? "'JetBrains Mono', 'Courier New', monospace" : st.font;
+      const weight = opts.bold ? 'bold ' : '';
+      let fs = (opts.multiline ? Math.max(10, Math.floor((r.h / 2) * 0.72)) : Math.max(10, Math.floor(r.h * 0.78))) * st.textScale;
+
+      if (!opts.multiline) {
+        while (fs >= 9) {
+          ctx.font = `${weight}${fs}px ${fontName}`;
+          if (ctx.measureText(text).width <= r.w * 1.05) break;
+          fs -= 1;
+        }
+      }
+      ctx.save();
+      ctx.fillStyle = st.color;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.font = `${weight}${fs}px ${fontName}`;
+
+      if (opts.multiline && ctx.measureText(text).width > r.w) {
+        const words = text.split(/\s+/);
+        let l1 = '', cut = 0;
+        for (let i = 0; i < words.length; i++) {
+          const test = l1 ? `${l1} ${words[i]}` : words[i];
+          if (ctx.measureText(test).width <= r.w) { l1 = test; cut = i + 1; } else break;
+        }
+        const l2 = words.slice(cut).join(' ');
+        const mid = r.y + r.h / 2;
+        const offset = (fs * 0.65) * st.lineGap;
+        ctx.fillText(l1 || text, r.x, mid - offset);
+        if (l2) ctx.fillText(l2, r.x, mid + offset);
+      } else {
+        ctx.fillText(text, r.x, r.y + r.h / 2);
+      }
+      ctx.restore();
+    }
+
+    function buildQrString() {
+      const num = (document.getElementById('ff1').value || '').replace(/\D/g, '').trim();
+      const oldId = (document.getElementById('ffOldCmnd').value || '').trim();
+      const name = (document.getElementById('ff2').value || '').trim();
+      const dob = (document.getElementById('ff3').value || '').replace(/\D/g, '');
+      const sex = (document.getElementById('ff4').value || '').trim();
+      const addr = (document.getElementById('ff7').value || '').trim();
+      const issue = (document.getElementById('ffIssueDate').value || '').replace(/\D/g, '');
+      if (!num && !name) return '';
+      return [num, oldId, name, dob, sex, addr, issue].join('|');
+    }
+
+    function getQrMatrix(payload) {
+      if (!payload || typeof qrcode === 'undefined') { cachedQrPayload = ''; cachedQrMatrix = null; return null; }
+      if (payload === cachedQrPayload && cachedQrMatrix) return cachedQrMatrix;
+      try {
+        const enc = new TextEncoder().encode(payload);
+        let bin = '';
+        for (let i = 0; i < enc.length; i++) bin += String.fromCharCode(enc[i]);
+        const qr = qrcode(0, 'H');
+        qr.addData(bin, 'Byte');
+        qr.make();
+        const n = qr.getModuleCount();
+        const dark = Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => (qr.isDark(r, c) ? 1 : 0)));
+        cachedQrPayload = payload;
+        cachedQrMatrix = { n, dark };
+        return cachedQrMatrix;
+      } catch (_) { return null; }
+    }
+
+    function drawQr(ctx, payload, r, st) {
+      const mat = getQrMatrix(payload);
+      if (!mat) return;
+      const { n, dark } = mat;
+      const cell = (Math.min(r.w, r.h) / n) * (st.textScale || 1);
+      const ox = r.x + (r.w - cell * n) / 2;
+      const oy = r.y + (r.h - cell * n) / 2;
+      ctx.save();
+      ctx.fillStyle = st.color;
+      for (let row = 0; row < n; row++) {
+        for (let col = 0; col < n; col++) {
+          if (dark[row][col]) ctx.fillRect(Math.floor(ox + col * cell), Math.floor(oy + row * cell), Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+      ctx.restore();
+    }
+
+    function renderFront() {
+      const cFront = document.getElementById('canvasFront');
+      const w = state.frontImg ? state.frontImg.width : 1000;
+      const h = state.frontImg ? state.frontImg.height : 630;
+      if (cFront.width !== w || cFront.height !== h) { cFront.width = w; cFront.height = h; }
+      const ctx = cFront.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+      if (state.frontImg) ctx.drawImage(state.frontImg, 0, 0, w, h);
+
+      if (state.photoImg) {
+        const pSt = getFieldStyle('front:photo3x4');
+        const rp = rectFromBox(LAYOUT.photo3x4, w, h);
+        compositeSingleField(ctx, w, h, pSt, (tctx) => { tctx.drawImage(state.photoImg, rp.x, rp.y, rp.w, rp.h); });
+      }
+
+      const qrPayload = buildQrString();
+      if (qrPayload) {
+        const qrSt = getFieldStyle('front:qrCode');
+        compositeSingleField(ctx, w, h, qrSt, (tctx) => { drawQr(tctx, qrPayload, rectFromBox(LAYOUT.qrCode, w, h), qrSt); });
+      }
+
+      LAYOUT.frontFields.forEach((f) => {
+        const val = document.getElementById(f.inputId)?.value || '';
+        if (!val) return;
+        const fSt = getFieldStyle(`front:${f.id}`);
+        compositeSingleField(ctx, w, h, fSt, (tctx) => { drawField(tctx, val, rectFromBox(f.box, w, h), f, fSt); });
+      });
+    }
+
+    function renderBack() {
+      const cBack = document.getElementById('canvasBack');
+      const w = state.backImg ? state.backImg.width : 1000;
+      const h = state.backImg ? state.backImg.height : 630;
+      if (cBack.width !== w || cBack.height !== h) { cBack.width = w; cBack.height = h; }
+      const ctx = cBack.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+      if (state.backImg) ctx.drawImage(state.backImg, 0, 0, w, h);
+
+      const mrzLines = buildMrzLines();
+      LAYOUT.backFields.forEach((f) => {
+        const val = f.isMrz ? mrzLines : (document.getElementById(f.inputId)?.value || '');
+        if (!val || (Array.isArray(val) && !val.length)) return;
+        const fSt = getFieldStyle(`back:${f.id}`);
+        compositeSingleField(ctx, w, h, fSt, (tctx) => { drawField(tctx, val, rectFromBox(f.box, w, h), f, fSt); });
+      });
+    }
+
+    function updateCccdHint() {
+      const digits = (document.getElementById('ff1').value || '').replace(/\D/g, '');
+      const hint = document.getElementById('cccdHint');
+      if (!digits || (digits.length === 12 && PROVINCE_CODES.has(digits.slice(0, 3)))) hint.classList.add('hidden');
+      else {
+        hint.textContent = digits.length !== 12 ? `• Cần 12 số (hiện có ${digits.length}).` : `• Mã vùng "${digits.slice(0, 3)}" ngoài dải 001–096.`;
+        hint.classList.remove('hidden');
+      }
+    }
+
+    function applyAllChanges(silent = false) {
+      updateCccdHint();
+      renderFront();
+      renderBack();
+      if (!silent) notify('✓ Đã áp dụng lên phôi.');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTelegramMiniApp();
+      ensureAssets();
+      applyAllChanges(true);
+
+      document.getElementById('btnFillSample').addEventListener('click', () => {
+        Object.entries(FAKE_DATA).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.value = val; });
+        applyAllChanges(true);
+        notify('📋 Đã điền dữ liệu mẫu.');
+      });
+      document.getElementById('btnClearFields').addEventListener('click', () => {
+        Object.keys(FAKE_DATA).forEach((id) => { const el = document.getElementById(id); if (el) el.value = id === 'ff5' ? 'Việt Nam' : ''; });
+        state.photoImg = null;
+        document.getElementById('photoInput').value = '';
+        applyAllChanges(true);
+        notify('🗑 Đã xóa trắng.');
+      });
+      document.getElementById('btnApplyTop').addEventListener('click', () => applyAllChanges(false));
+      document.getElementById('btnApplyForm').addEventListener('click', () => applyAllChanges(false));
+      document.getElementById('ff1').addEventListener('input', updateCccdHint);
+
+      document.getElementById('photoInput').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => { state.photoImg = downscaleSourceImage(img, 450); renderFront(); notify('📸 Đã cập nhật ảnh 3x4.'); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(f);
+      });
+
+      document.getElementById('btnDownloadFront').addEventListener('click', () => {
+        renderFront();
+        const a = document.createElement('a');
+        a.download = 'mat-truoc.png';
+        a.href = document.getElementById('canvasFront').toDataURL('image/png', 1.0);
+        a.click();
+        notify('⬇️ Đã tải mặt trước.');
+      });
+      document.getElementById('btnDownloadBack').addEventListener('click', () => {
+        renderBack();
+        const a = document.createElement('a');
+        a.download = 'mat-sau.png';
+        a.href = document.getElementById('canvasBack').toDataURL('image/png', 1.0);
+        a.click();
+        notify('⬇️ Đã tải mặt sau.');
+      });
+    });
+  </script>
+</body>
+</html>
