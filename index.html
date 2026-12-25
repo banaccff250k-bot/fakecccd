@@ -73,12 +73,9 @@
       color: #ffffff;
       display: flex; align-items: center; justify-content: center;
       font-weight: 800; font-size: 15px;
-      overflow: hidden;
-      flex-shrink: 0;
+      overflow: hidden; flex-shrink: 0;
     }
-    .brand-badge img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-title { margin: 0; font-size: 17px; font-weight: 700; }
     .brand-sub { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
     .tg-pill {
@@ -312,17 +309,17 @@
     };
 
     const FAKE_DATA = {
-      ff1: '012345678910',
-      ff2: 'ALL STORE VN',
-      ff3: '00/00/0000',
+      ff1: '001201014829',
+      ff2: 'NGUYỄN HOÀNG NAM',
+      ff3: '14/08/2001',
       ff4: 'Nam',
       ff5: 'Việt Nam',
-      ff6: 'Nhánh 1, Ngục Đàm, Địa Ngục',
-      ff_ident: 'Buồi cục khung',
-      ff7: 'Lô bát quái Nhánh 1, Ngục Đàm, Địa Ngục',
-      ff8: '00/00/0000',
-      ffIssueDate: '00/00/0000',
-      ffOldCmnd: '012345678'
+      ff6: 'Quang Trung, Hà Đông, Hà Nội',
+      ff_ident: 'Nốt ruồi cách 1,5cm sau mép phải',
+      ff7: 'Số 42 ngõ 18 Láng Hạ',
+      ff8: '14/08/2026',
+      ffIssueDate: '22/04/2022',
+      ffOldCmnd: '012948571'
     };
 
     const PROVINCE_CODES = new Set([
@@ -339,7 +336,7 @@
         { id: 'f4', inputId: 'ff4', box: [546, 463, 567, 541], bold: false },
         { id: 'f5', inputId: 'ff5', box: [548, 738, 565, 853], bold: false },
         { id: 'f6', inputId: 'ff6', box: [581, 328, 620, 649], bold: false },
-        { id: 'f7', inputId: 'ff7', box: [628, 329, 665, 543], bold: false, multiline: true },
+        { id: 'f7', inputId: 'ff7', box: [630, 329, 667, 543], bold: false, multiline: true },
         { id: 'f8', inputId: 'ff8', box: [623, 220, 638, 319], bold: false }
       ],
       backFields: [
@@ -352,7 +349,7 @@
     const FIELD_STYLES = {
       'back:ff_ident': { textScale: 1, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.3, color: '#111827', font: 'Arial, sans-serif' },
       'front:photo3x4': { textScale: 1, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0, color: '#111827', font: 'Arial, sans-serif' },
-      'front:qrCode': { textScale: 1.18, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0, color: '#000000', font: 'Arial, sans-serif' },
+      'front:qrCode': { textScale: 1.18, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0, color: '#111827', font: 'Arial, sans-serif' },
       'front:f1': { textScale: 0.96, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.1, color: '#111827', font: 'Arial, sans-serif' },
       'front:f2': { textScale: 1.34, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.1, color: '#111827', font: 'Arial, sans-serif' },
       'front:f3': { textScale: 1.28, lineGap: 1, mrzLetterGap: 1.5, alpha: 1, blur: 0.1, color: '#111827', font: 'Arial, sans-serif' },
@@ -405,7 +402,7 @@
       const expiry = (document.getElementById('ff8').value || '').replace(/\D/g, '');
       const nameLine = formatMrzNameLine(name, 30);
       if (!nameLine && !cccd) return [];
-      const docNo = (cccd || '').padEnd(9, '<').slice(0, 9);
+      const docNo = (cccd || '').padEnd(9, '8').slice(0, 9);
       const dobYmd = dob.length === 8 ? `${dob.slice(4, 8)}${dob.slice(2, 4)}${dob.slice(0, 2)}` : dob.slice(0, 6).padEnd(6, '<');
       const expYmd = expiry.length === 8 ? `${expiry.slice(4, 8)}${expiry.slice(2, 4)}${expiry.slice(0, 2)}` : expiry.slice(0, 6).padEnd(6, '<');
       const sex = sexRaw.startsWith('NỮ') || sexRaw === 'F' ? 'F' : (sexRaw ? 'M' : '<');
@@ -536,7 +533,6 @@
           if (ctx.measureText(test).width <= r.w * 0.98) { l1 = test; cut = i + 1; } else break;
         }
         const l2 = words.slice(cut).join(' ');
-        // Giảm font cho chắc chắn vừa 2 dòng và bằng nhau
         const fs2 = Math.min(fs, Math.max(9, Math.floor(r.h / 2.6)));
         ctx.font = `${weight}${fs2}px ${fontName}`;
         const mid = r.y + r.h / 2;
@@ -583,21 +579,14 @@
       const mat = getQrMatrix(payload);
       if (!mat) return;
       const { n, dark } = mat;
-      const cell = Math.min(r.w, r.h) / n;
+      const cell = (Math.min(r.w, r.h) / n) * (st.textScale || 1);
       const ox = r.x + (r.w - cell * n) / 2;
       const oy = r.y + (r.h - cell * n) / 2;
       ctx.save();
-      ctx.fillStyle = '#000000';
-      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = st.color;
       for (let row = 0; row < n; row++) {
         for (let col = 0; col < n; col++) {
-          if (dark[row][col]) {
-            ctx.fillRect(ox + col * cell, oy + row * cell, cell, cell);
-          }
-        }
-      }
-      ctx.restore();
-    }
+          if (dark[row][col]) ctx.fillRect(Math.floor(ox + col * cell), Math.floor(oy + row * cell), Math.ceil(cell), Math.ceil(cell));
         }
       }
       ctx.restore();
