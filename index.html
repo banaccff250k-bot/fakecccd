@@ -578,6 +578,14 @@
         return cachedQrMatrix;
       } catch (_) { return null; }
     }
+        }
+      }
+      ctx.restore();
+    }
+      }
+      ctx.restore();
+    }
+
 
     function drawQr(ctx, payload, r, st) {
       const mat = getQrMatrix(payload);
@@ -588,16 +596,12 @@
       const oy = r.y + (r.h - cell * n) / 2;
       ctx.save();
       ctx.fillStyle = '#000000';
-      ctx.imageSmoothingEnabled = false;
       for (let row = 0; row < n; row++) {
         for (let col = 0; col < n; col++) {
           if (dark[row][col]) {
-            ctx.fillRect(Math.round(ox + col * cell), Math.round(oy + row * cell), Math.max(1, Math.floor(cell)), Math.max(1, Math.floor(cell)));
+            ctx.fillRect(Math.floor(ox + col * cell), Math.floor(oy + row * cell), Math.ceil(cell), Math.ceil(cell));
           }
         }
-      }
-      ctx.restore();
-    }
       }
       ctx.restore();
     }
