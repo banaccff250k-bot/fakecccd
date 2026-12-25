@@ -339,7 +339,7 @@
         { id: 'f4', inputId: 'ff4', box: [546, 463, 567, 541], bold: false },
         { id: 'f5', inputId: 'ff5', box: [548, 738, 565, 853], bold: false },
         { id: 'f6', inputId: 'ff6', box: [581, 328, 620, 649], bold: false },
-        { id: 'f7', inputId: 'ff7', box: [630, 329, 667, 543], bold: false, multiline: true },
+        { id: 'f7', inputId: 'ff7', box: [628, 329, 665, 543], bold: false, multiline: true },
         { id: 'f8', inputId: 'ff8', box: [623, 220, 638, 319], bold: false }
       ],
       backFields: [
@@ -551,13 +551,16 @@
 
     function buildQrString() {
       const num = (document.getElementById('ff1').value || '').replace(/\D/g, '').trim();
-      const oldId = (document.getElementById('ffOldCmnd').value || '').trim();
+      const oldId = (document.getElementById('ffOldCmnd').value || '').replace(/\D/g, '').trim();
       const name = (document.getElementById('ff2').value || '').trim();
-      const dob = (document.getElementById('ff3').value || '').replace(/\D/g, '');
+      const dobRaw = (document.getElementById('ff3').value || '').replace(/\D/g, '');
       const sex = (document.getElementById('ff4').value || '').trim();
       const addr = (document.getElementById('ff7').value || '').trim();
-      const issue = (document.getElementById('ffIssueDate').value || '').replace(/\D/g, '');
+      const issueRaw = (document.getElementById('ffIssueDate').value || '').replace(/\D/g, '');
       if (!num && !name) return '';
+      // Đổi ngày DDMMYYYY -> YYYYMMDD
+      const dob = dobRaw.length === 8 ? `${dobRaw.slice(4,8)}${dobRaw.slice(2,4)}${dobRaw.slice(0,2)}` : dobRaw;
+      const issue = issueRaw.length === 8 ? `${issueRaw.slice(4,8)}${issueRaw.slice(2,4)}${issueRaw.slice(0,2)}` : issueRaw;
       return [num, oldId, name, dob, sex, addr, issue].join('|');
     }
 
